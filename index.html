@@ -1,0 +1,2506 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0d10">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Timetable</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg: #0b0d10;
+            --surface: #12151a;
+            --surface-2: #181c22;
+            --border: #252a32;
+            --text: #f5f7fa;
+            --muted: #8d95a1;
+            --accent: #8b7cff;
+            --accent-soft: rgba(139, 124, 255, 0.14);
+            --green: #5ee6a8;
+            --yellow: #f6c85f;
+            --red: #ff6b7a;
+            --blue: #61a8ff;
+        }
+
+        html {
+            background: var(--bg);
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+                "SF Pro Text", Inter, Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            color: inherit;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 620px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding-bottom: 90px;
+        }
+
+        /* ---------- LOGIN ---------- */
+
+        #loginScreen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .login-card h1 {
+            margin: 0 0 10px;
+            font-size: 38px;
+            line-height: 1.05;
+            letter-spacing: -1.5px;
+        }
+
+        .login-card p {
+            margin: 0 0 34px;
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        .login-label {
+            display: block;
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        .roll-input-wrap {
+            display: flex;
+            align-items: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            height: 58px;
+        }
+
+        .roll-prefix {
+            padding-left: 17px;
+            color: var(--muted);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        #rollInput {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--text);
+            padding: 0 15px 0 8px;
+            font-size: 17px;
+            letter-spacing: 1px;
+        }
+
+        #rollInput::placeholder {
+            color: #555d68;
+        }
+
+        .primary-btn {
+            width: 100%;
+            height: 56px;
+            border: 0;
+            border-radius: 16px;
+            margin-top: 14px;
+            background: var(--accent);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .primary-btn:active {
+            transform: scale(0.985);
+        }
+
+        .login-error {
+            color: var(--red);
+            font-size: 14px;
+            margin-top: 12px;
+            min-height: 18px;
+        }
+
+        /* ---------- MAIN HEADER ---------- */
+
+        #mainScreen {
+            display: none;
+        }
+
+        .header {
+            padding: 30px 20px 8px;
+        }
+
+        .header-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .greeting {
+            margin: 0;
+            font-size: 27px;
+            line-height: 1.15;
+            letter-spacing: -0.8px;
+        }
+
+        .branch {
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .profile-btn {
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .profile-btn svg {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: var(--muted);
+            stroke-width: 1.8;
+        }
+
+        /* ---------- DAY SELECTOR ---------- */
+
+        .day-selector {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            margin: 20px 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .day-btn {
+            position: relative;
+            border: 0;
+            background: transparent;
+            padding: 10px 2px 13px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        .day-btn .day-date {
+            display: block;
+            margin-top: 5px;
+            font-size: 11px;
+            font-weight: 500;
+            color: #59616c;
+        }
+
+        .day-btn.active {
+            color: var(--text);
+        }
+
+        .day-btn.active .day-date {
+            color: var(--muted);
+        }
+
+        .day-btn.active::after {
+            content: "";
+            position: absolute;
+            bottom: -1px;
+            left: 25%;
+            right: 25%;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 999px;
+        }
+
+        /* ---------- CONTENT ---------- */
+
+        .content {
+            padding: 20px;
+        }
+
+        .date-title {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 13px;
+        }
+
+        .next-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                135deg,
+                rgba(139, 124, 255, 0.19),
+                rgba(139, 124, 255, 0.05)
+            );
+            border: 1px solid rgba(139, 124, 255, 0.32);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 26px;
+        }
+
+        .next-card::after {
+            content: "";
+            position: absolute;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: rgba(139, 124, 255, 0.08);
+            right: -60px;
+            top: -60px;
+        }
+
+        .next-label {
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            margin-bottom: 10px;
+        }
+
+        .next-date {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .next-subject {
+            font-size: 21px;
+            font-weight: 750;
+            letter-spacing: -0.4px;
+        }
+
+        .next-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 9px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .next-countdown {
+            margin-top: 14px;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 15px;
+            letter-spacing: -0.2px;
+        }
+
+        .timeline {
+            position: relative;
+        }
+
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 61px;
+            top: 4px;
+            bottom: 4px;
+            width: 1px;
+            background: var(--border);
+        }
+
+        .timeline-item {
+            position: relative;
+            display: grid;
+            grid-template-columns: 54px 1fr;
+            column-gap: 15px;
+            margin-bottom: 17px;
+        }
+
+        .timeline-time {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.35;
+            text-align: right;
+            padding-top: 5px;
+        }
+
+        .timeline-time strong {
+            display: block;
+            color: #c5cad1;
+            font-size: 12px;
+        }
+
+        .class-card {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 13px 14px;
+        }
+
+        .class-card.current {
+            border-color: rgba(139, 124, 255, 0.45);
+            background: var(--accent-soft);
+        }
+
+        .class-subject {
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .class-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .break-item {
+            position: relative;
+            display: grid;
+            grid-template-columns: 54px 1fr;
+            column-gap: 15px;
+            margin-bottom: 17px;
+        }
+
+        .break-card {
+            padding: 7px 0;
+            color: #707884;
+            font-size: 12px;
+        }
+
+        .break-card strong {
+            color: #969da8;
+            font-weight: 650;
+        }
+
+        /* ---------- SPECIAL STATES ---------- */
+
+        .holiday-card {
+            text-align: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 30px 20px;
+            margin-bottom: 22px;
+        }
+
+        .holiday-icon {
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        .holiday-title {
+            font-size: 22px;
+            font-weight: 750;
+        }
+
+        .holiday-text {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 7px;
+        }
+
+        .special-banner {
+            background: rgba(97, 168, 255, 0.09);
+            border: 1px solid rgba(97, 168, 255, 0.25);
+            color: #a8ceff;
+            border-radius: 15px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .empty-state {
+            color: var(--muted);
+            text-align: center;
+            padding: 35px 15px;
+            font-size: 14px;
+        }
+
+        /* ---------- CALENDAR ---------- */
+
+        #calendarScreen {
+            display: none;
+        }
+
+        .calendar-header {
+            padding: 30px 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .calendar-title {
+            font-size: 26px;
+            font-weight: 750;
+            letter-spacing: -0.7px;
+        }
+
+        .calendar-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+            cursor: pointer;
+            color: var(--muted);
+        }
+
+        .today-btn {
+            border: 0;
+            background: transparent;
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-right: 6px;
+        }
+
+        .calendar {
+            padding: 20px;
+        }
+
+        .calendar-weekdays,
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+        }
+
+        .calendar-weekdays {
+            margin-bottom: 7px;
+        }
+
+        .calendar-weekdays div {
+            text-align: center;
+            color: #656d78;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .calendar-day {
+            position: relative;
+            min-height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #c8cdd4;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .calendar-day.other-month {
+            color: #3f4650;
+        }
+
+        .calendar-day.today {
+            color: white;
+            font-weight: 750;
+        }
+
+        .calendar-day.today::before {
+            content: "";
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--accent);
+        }
+
+        .calendar-day.selected {
+            background: var(--surface-2);
+        }
+
+        .event-dots {
+            position: absolute;
+            bottom: 5px;
+            display: flex;
+            gap: 3px;
+        }
+
+        .dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+        }
+
+        .dot.holiday {
+            background: var(--red);
+        }
+
+        .dot.exam {
+            background: var(--yellow);
+        }
+
+        .dot.special {
+            background: var(--blue);
+        }
+
+        .dot.academic {
+            background: var(--green);
+        }
+
+        .selected-event {
+            margin: 4px 20px 0;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+        }
+
+        .selected-event-date {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .event-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 14px;
+            padding: 5px 0;
+        }
+
+        .event-row .dot {
+            width: 7px;
+            height: 7px;
+            flex-shrink: 0;
+        }
+
+        .calendar-legend {
+            padding: 22px 20px 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 13px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-item .dot {
+            width: 6px;
+            height: 6px;
+        }
+
+        /* ---------- BOTTOM NAV ---------- */
+
+        .bottom-nav {
+            position: fixed;
+            left: 50%;
+            bottom: 13px;
+            transform: translateX(-50%);
+            width: min(390px, calc(100% - 28px));
+            height: 62px;
+            background: rgba(18, 21, 26, 0.94);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 5px;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            z-index: 50;
+        }
+
+        .nav-btn {
+            border: 0;
+            border-radius: 17px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .nav-btn.active {
+            background: var(--surface-2);
+            color: var(--text);
+        }
+
+        .nav-icon {
+            display: block;
+            font-size: 19px;
+            margin-bottom: 2px;
+        }
+
+        /* ---------- PROFILE MODAL ---------- */
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal-backdrop.show {
+            display: flex;
+        }
+
+        .profile-modal {
+            width: min(620px, 100%);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-bottom: 0;
+            border-radius: 25px 25px 0 0;
+            padding: 22px 20px 28px;
+        }
+
+        .modal-handle {
+            width: 36px;
+            height: 4px;
+            background: #363c45;
+            border-radius: 999px;
+            margin: 0 auto 22px;
+        }
+
+        .profile-name {
+            font-size: 23px;
+            font-weight: 750;
+        }
+
+        .profile-info {
+            color: var(--muted);
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .profile-details {
+            margin-top: 18px;
+            padding: 14px;
+            background: var(--surface-2);
+            border-radius: 15px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .secondary-btn {
+            width: 100%;
+            height: 48px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: transparent;
+            color: var(--text);
+            margin-top: 14px;
+            cursor: pointer;
+            font-weight: 650;
+        }
+
+        /* ---------- FEEDBACK ---------- */
+
+        .feedback {
+            text-align: center;
+            padding: 28px 20px 8px;
+        }
+
+        .feedback p {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .feedback button {
+            border: 0;
+            background: transparent;
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 650;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .class-chip {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--surface-2);
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+
+        @media (min-width: 700px) {
+            .app {
+                padding-bottom: 105px;
+            }
+
+            .header {
+                padding-top: 42px;
+            }
+
+            .bottom-nav {
+                bottom: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- LOGIN -->
+    <section id="loginScreen">
+        <div class="login-card">
+            <h1>Your timetable,<br>simplified.</h1>
+            <p>Enter your UG1 roll number to get your personalised Monsoon 2026 schedule.</p>
+
+            <label class="login-label" for="rollInput">Roll Number</label>
+
+            <div class="roll-input-wrap">
+                <span class="roll-prefix" id="rollPrefix">S2026</span>
+                <input id="rollInput" type="text" inputmode="numeric" maxlength="7" placeholder="0030398" autocomplete="off">
+            </div>
+
+            <button class="primary-btn" onclick="login()">
+                View Timetable
+            </button>
+
+            <div id="loginError" class="login-error"></div>
+        </div>
+    </section>
+
+
+    <!-- MAIN -->
+    <section id="mainScreen">
+
+        <header class="header">
+            <div class="header-row">
+                <div>
+                    <h1 class="greeting" id="greeting">Good morning 👋</h1>
+                    <div class="branch" id="branchText">AI &amp; Data Science · UG1</div>
+                </div>
+
+                <button class="profile-btn" onclick="openProfile()" aria-label="Profile">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="8" r="3.2"></circle>
+                        <path d="M5.5 20c.7-3.4 2.7-5.3 6.5-5.3s5.8 1.9 6.5 5.3"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="day-selector" id="daySelector"></div>
+
+        <main id="todayScreen" class="content"></main>
+
+        <main id="calendarScreen">
+            <div class="calendar-header">
+                <div class="calendar-title" id="calendarTitle"></div>
+
+                <div class="calendar-controls">
+                    <button class="today-btn" onclick="goCalendarToday()">Today</button>
+                    <button class="icon-btn" onclick="changeMonth(-1)">‹</button>
+                    <button class="icon-btn" onclick="changeMonth(1)">›</button>
+                </div>
+            </div>
+
+            <div class="calendar">
+                <div class="calendar-weekdays">
+                    <div>MON</div>
+                    <div>TUE</div>
+                    <div>WED</div>
+                    <div>THU</div>
+                    <div>FRI</div>
+                    <div>SAT</div>
+                    <div>SUN</div>
+                </div>
+
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+
+            <div class="selected-event" id="selectedEvent"></div>
+
+            <div class="calendar-legend">
+                <div class="legend-item">
+                    <span class="dot holiday"></span> Holiday
+                </div>
+                <div class="legend-item">
+                    <span class="dot exam"></span> Exam
+                </div>
+                <div class="legend-item">
+                    <span class="dot special"></span> Special Timetable
+                </div>
+                <div class="legend-item">
+                    <span class="dot academic"></span> Academic Event
+                </div>
+            </div>
+
+            <div style="text-align: center; color: var(--muted); font-size: 11px; line-height: 1.5; padding: 14px 20px 0;">
+                * Lab exam dates may vary; students need to stay up to 10th May 2027.<br>
+                * Next semester start &amp; S2027 re-exam dates will be communicated later.
+            </div>
+
+            <div class="feedback">
+                <p>Found something wrong or have an idea?</p>
+                <button onclick="sendFeedback()">Send feedback →</button>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <button id="todayNav" class="nav-btn active" onclick="showToday()">
+                <span class="nav-icon">⌂</span>
+                Today
+            </button>
+
+            <button id="calendarNav" class="nav-btn" onclick="showCalendar()">
+                <span class="nav-icon">□</span>
+                Calendar
+            </button>
+        </nav>
+    </section>
+</div>
+
+
+<!-- PROFILE MODAL -->
+<div class="modal-backdrop" id="profileModal" onclick="closeProfile(event)">
+    <div class="profile-modal" onclick="event.stopPropagation()">
+        <div class="modal-handle"></div>
+
+        <div class="profile-name" id="profileName"></div>
+        <div class="profile-info" id="profileBranch"></div>
+
+        <div class="profile-details" id="profileDetails"></div>
+
+        <button class="secondary-btn" onclick="changeRollNumber()">
+            Change Roll Number
+        </button>
+    </div>
+</div>
+
+
+<script>
+    const STUDENTS = {"S20250010056": {"roll": "S20250010056", "name": "Devarakonda Hanish", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20250020364": {"roll": "S20250020364", "name": "Syed Touqir", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010004": {"roll": "S20260010004", "name": "Aare Dhanush", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010007": {"roll": "S20260010007", "name": "Adithya Raj Pawar", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010008": {"roll": "S20260010008", "name": "Aditya Chudasama", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010009": {"roll": "S20260010009", "name": "Aditya Rajesh Waghdhare", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010011": {"roll": "S20260010011", "name": "Agepati Krishna", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010012": {"roll": "S20260010012", "name": "Ahmed Ali", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010013": {"roll": "S20260010013", "name": "Ajeem Bagawan", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010021": {"roll": "S20260010021", "name": "Ankoju Yaswanth Sri Ramakrishna", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010022": {"roll": "S20260010022", "name": "Annam Divya Charan", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010023": {"roll": "S20260010023", "name": "Ansh Pawan Borse", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010025": {"roll": "S20260010025", "name": "Anuj Mudotiya", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010026": {"roll": "S20260010026", "name": "Arnav Atul Ranshur", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010029": {"roll": "S20260010029", "name": "Ashish Meena", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010031": {"roll": "S20260010031", "name": "Atulya Vats", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010035": {"roll": "S20260010035", "name": "Banda Sai Harshith", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010036": {"roll": "S20260010036", "name": "Bandari Susrith", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010039": {"roll": "S20260010039", "name": "Bhavish Prasad", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010045": {"roll": "S20260010045", "name": "Bongu Navadeep Sai", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010048": {"roll": "S20260010048", "name": "Chakhongthai Savio Dhangmei", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010049": {"roll": "S20260010049", "name": "Chalamala Pavan Kumar", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010051": {"roll": "S20260010051", "name": "Charanjith S", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010053": {"roll": "S20260010053", "name": "Choudavaram Chaitanya", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010061": {"roll": "S20260010061", "name": "Dhande Sai Preetham Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010064": {"roll": "S20260010064", "name": "Doddi Umesh Chandra", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010078": {"roll": "S20260010078", "name": "Gudimetla Venkata Sai Kartikeya", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010083": {"roll": "S20260010083", "name": "H Udaya Sankar", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010089": {"roll": "S20260010089", "name": "Ishitwa kumar mondal", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010097": {"roll": "S20260010097", "name": "K Abhinav", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010098": {"roll": "S20260010098", "name": "K Vishwadeep Rathod", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010102": {"roll": "S20260010102", "name": "Kambalapally Nishant", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "edl": 1}, "S20260010105": {"roll": "S20260010105", "name": "Kanduri Vitesh", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010107": {"roll": "S20260010107", "name": "Kanthala Koushik Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "ee": 1}, "S20260010111": {"roll": "S20260010111", "name": "Katakam koushik", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "ee": 1}, "S20260010112": {"roll": "S20260010112", "name": "Kavin Krishna P", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "ee": 1}, "S20260010113": {"roll": "S20260010113", "name": "Kesavan V", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "edl": 1}, "S20260010120": {"roll": "S20260010120", "name": "Kondapaka Dhanvee Krishna", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "ee": 1}, "S20260010121": {"roll": "S20260010121", "name": "Kondapalli Sai Smaran", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010125": {"roll": "S20260010125", "name": "Kukadiya hitarth prakashbhai", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "edl": 1}, "S20260010132": {"roll": "S20260010132", "name": "Leburu Sree Ashish Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "edl": 1}, "S20260010134": {"roll": "S20260010134", "name": "Lingam Nayan Vijaya Sri Bhargava Ram", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010135": {"roll": "S20260010135", "name": "Lokirevu Bharath Kumar Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010138": {"roll": "S20260010138", "name": "Maanvender Singh", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010139": {"roll": "S20260010139", "name": "Macherla Sai Sumanth Kesav", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010144": {"roll": "S20260010144", "name": "Makireddy Sreesanth Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010153": {"roll": "S20260010153", "name": "Mayank Pattanaik", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "edl": 1}, "S20260010159": {"roll": "S20260010159", "name": "Mohammad khaja Faiz ahmed", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "ee": 1}, "S20260010164": {"roll": "S20260010164", "name": "Mragansh Bhargava", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "edl": 1}, "S20260010170": {"roll": "S20260010170", "name": "Muvvala Harshith Sai", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010171": {"roll": "S20260010171", "name": "N Acharya", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010172": {"roll": "S20260010172", "name": "Narlapati.Bannu", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "ee": 1}, "S20260010179": {"roll": "S20260010179", "name": "Nukala Rohanth Sai", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010182": {"roll": "S20260010182", "name": "Padala Ram Pavan Tej", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "edl": 1}, "S20260010184": {"roll": "S20260010184", "name": "Pattipati Venkat Varun", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "ee": 1}, "S20260010187": {"roll": "S20260010187", "name": "Pirai Thiyaagaraasan", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "edl": 1}, "S20260010188": {"roll": "S20260010188", "name": "Piyush kumar", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010189": {"roll": "S20260010189", "name": "Piyush Kumar Meena", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010192": {"roll": "S20260010192", "name": "Pranit Gupta", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010193": {"roll": "S20260010193", "name": "Prateek J N", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "ee": 1}, "S20260010198": {"roll": "S20260010198", "name": "Rahul S", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010201": {"roll": "S20260010201", "name": "Ranvijay Singh Rohal", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010202": {"roll": "S20260010202", "name": "Rayavarapu Sai Prasanth Jawahar", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010206": {"roll": "S20260010206", "name": "Rupesh Sai Ravi", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010207": {"roll": "S20260010207", "name": "Rushil Rahul Patil", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "edl": 1}, "S20260010208": {"roll": "S20260010208", "name": "S Vasanth Abhishek", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010210": {"roll": "S20260010210", "name": "Sai Aneesh Eerla", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010214": {"roll": "S20260010214", "name": "Sanjaay K", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010219": {"roll": "S20260010219", "name": "Sarthak Shrimant Padalkar", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010221": {"roll": "S20260010221", "name": "Satyam Abhijeet", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "edl": 1}, "S20260010223": {"roll": "S20260010223", "name": "Savar shrinivas khandare", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "ee": 1}, "S20260010226": {"roll": "S20260010226", "name": "Shaurya Sinha", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 5, "edl": 1}, "S20260010233": {"roll": "S20260010233", "name": "Soumojit Pan", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010236": {"roll": "S20260010236", "name": "Steve Matthew Philip", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260010240": {"roll": "S20260010240", "name": "Suneet Bafna", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010250": {"roll": "S20260010250", "name": "Tharoon R", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010263": {"roll": "S20260010263", "name": "Vikas kk", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "ee": 1}, "S20260010265": {"roll": "S20260010265", "name": "Voola Nabhay Patro", "branch": "Computer Science", "batch": "CSE", "cp": 1, "dsma": 1, "edl": 1}, "S20260020277": {"roll": "S20260020277", "name": "Aditya Nitin Asole", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "ee": 1}, "S20260020278": {"roll": "S20260020278", "name": "Akhil Kumar", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "edl": 1}, "S20260020292": {"roll": "S20260020292", "name": "C Jeevith", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "ee": 1}, "S20260020299": {"roll": "S20260020299", "name": "Devdatta Ashok Shewale", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "ee": 1}, "S20260020305": {"roll": "S20260020305", "name": "G Harish", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "edl": 1}, "S20260020310": {"roll": "S20260020310", "name": "Jade Parth Rahul", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "edl": 1}, "S20260020313": {"roll": "S20260020313", "name": "Jatla Veera Anil", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "ee": 1}, "S20260020314": {"roll": "S20260020314", "name": "Johaan T John", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "edl": 1}, "S20260020319": {"roll": "S20260020319", "name": "Khavishwar S", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "ee": 1}, "S20260020323": {"roll": "S20260020323", "name": "Kumar K", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "edl": 1}, "S20260020332": {"roll": "S20260020332", "name": "Naethan D Narayanan", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "ee": 1}, "S20260020334": {"roll": "S20260020334", "name": "Nischal J", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "edl": 1}, "S20260020342": {"roll": "S20260020342", "name": "Praveen Kumar N K", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "edl": 1}, "S20260020351": {"roll": "S20260020351", "name": "S R Prajith", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "edl": 1}, "S20260020359": {"roll": "S20260020359", "name": "Syed Mohammed Aaqib", "branch": "Electronics and Communication", "batch": "ECE", "cp": 1, "dsma": 1, "edl": 1}, "S20260030374": {"roll": "S20260030374", "name": "Alli Rohit Sai", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "ee": 1}, "S20260030379": {"roll": "S20260030379", "name": "Ayush Kumar Sagar", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "edl": 1}, "S20260030380": {"roll": "S20260030380", "name": "Badugu Kevin Aashrith", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "edl": 1}, "S20260030390": {"roll": "S20260030390", "name": "Gokul B S", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "ee": 1}, "S20260030392": {"roll": "S20260030392", "name": "Gundra Manish Raju", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "ee": 1}, "S20260030404": {"roll": "S20260030404", "name": "Mithulkirthik.V", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "edl": 1}, "S20260030407": {"roll": "S20260030407", "name": "Nosum Harsha Vardhan Reddy", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "edl": 1}, "S20260030408": {"roll": "S20260030408", "name": "Obuli Visnubala", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "edl": 1}, "S20260030410": {"roll": "S20260030410", "name": "Pallaka Siva Sai Charan Reddy", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "ee": 1}, "S20260030411": {"roll": "S20260030411", "name": "Parth Shingne", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "edl": 1}, "S20260030415": {"roll": "S20260030415", "name": "Raqeeb Amaan Mohammad Abdul", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "edl": 1}, "S20260030424": {"roll": "S20260030424", "name": "Sidhaarth Gowtham G", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "edl": 1}, "S20260030425": {"roll": "S20260030425", "name": "Sooryadev Rajesh", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "edl": 1}, "S20260030429": {"roll": "S20260030429", "name": "Tanishq Garje", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "edl": 1}, "S20260030432": {"roll": "S20260030432", "name": "Vysyaraju Sai Chandra Raju", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 1, "dsma": 1, "edl": 1}, "S20250020281": {"roll": "S20250020281", "name": "A Thirumala Sai jamla Naik", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 5, "ee": 1}, "S20250020308": {"roll": "S20250020308", "name": "Jugala Sasmith Kumar", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 5, "ee": 1}, "S20260010001": {"roll": "S20260010001", "name": "Aadarsh Patidar", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010005": {"roll": "S20260010005", "name": "Aaryan Atish Kakade", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 5, "ee": 1}, "S20260010015": {"roll": "S20260010015", "name": "Akshay Kumar", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010016": {"roll": "S20260010016", "name": "Akshaya K", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010017": {"roll": "S20260010017", "name": "Amineni Thrishank Sai", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010019": {"roll": "S20260010019", "name": "Ancha Sai Shravika", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010028": {"roll": "S20260010028", "name": "Aryan dubey", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010046": {"roll": "S20260010046", "name": "Burri Anthony Joshitha Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010052": {"roll": "S20260010052", "name": "Chepa Dellieswararao", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010054": {"roll": "S20260010054", "name": "D Suchitra", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010060": {"roll": "S20260010060", "name": "Devvrat yadav", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010066": {"roll": "S20260010066", "name": "Erras Ujwal Raj", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010074": {"roll": "S20260010074", "name": "Govarthini D", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010076": {"roll": "S20260010076", "name": "Grandhi Madhav Kalyan", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010079": {"roll": "S20260010079", "name": "Gudiseva Haranadh", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010082": {"roll": "S20260010082", "name": "Gurijala Goutham", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010095": {"roll": "S20260010095", "name": "Juluru Lithisha", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010100": {"roll": "S20260010100", "name": "Kakitapalli Hasini", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010117": {"roll": "S20260010117", "name": "Komarabathi Rachell keats", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010129": {"roll": "S20260010129", "name": "Lakhinana shreya", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010130": {"roll": "S20260010130", "name": "Lalam Gnana datta", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010137": {"roll": "S20260010137", "name": "M Laxmi", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010151": {"roll": "S20260010151", "name": "Masimukkula Sai Ramaa", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010152": {"roll": "S20260010152", "name": "Matamsetti Sri Mukesh", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010157": {"roll": "S20260010157", "name": "Middiboyina Gautham", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010158": {"roll": "S20260010158", "name": "Miriyala Tavya Sai Krishna Bhanu Sri", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010160": {"roll": "S20260010160", "name": "Mohammad Saad", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010163": {"roll": "S20260010163", "name": "Mood Lipsika", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010167": {"roll": "S20260010167", "name": "Muhammed Rinshal A", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010168": {"roll": "S20260010168", "name": "Mukku Abbhinavaraam", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010169": {"roll": "S20260010169", "name": "Muppalam Tushita", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010175": {"roll": "S20260010175", "name": "Nayani anisha", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010176": {"roll": "S20260010176", "name": "Nirzar Dhoke", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010177": {"roll": "S20260010177", "name": "Nishant", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010180": {"roll": "S20260010180", "name": "Om Atul Gavhane", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010185": {"roll": "S20260010185", "name": "Pemmaraju venkata Pranav adithya", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010186": {"roll": "S20260010186", "name": "Pidathala Thripura", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010191": {"roll": "S20260010191", "name": "Prakhar Chaudhary", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010194": {"roll": "S20260010194", "name": "Prathmesh Vinod Sonawane", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010195": {"roll": "S20260010195", "name": "Priyanshu Alawe", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010196": {"roll": "S20260010196", "name": "Pulukurthy Abhiram Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010197": {"roll": "S20260010197", "name": "Puvvala Pavan sai", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010200": {"roll": "S20260010200", "name": "Rangole Soham Chittaranjan", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010203": {"roll": "S20260010203", "name": "Reddy Srihari V", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010209": {"roll": "S20260010209", "name": "Sahasra Vaitla", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010212": {"roll": "S20260010212", "name": "Saka Raghava", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010215": {"roll": "S20260010215", "name": "Sanjal P", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010216": {"roll": "S20260010216", "name": "Sanjay Raju", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010218": {"roll": "S20260010218", "name": "Sarla Sai Preetham", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010228": {"roll": "S20260010228", "name": "Shriyank S G", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010238": {"roll": "S20260010238", "name": "Sumit Kumar Sachdev", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010242": {"roll": "S20260010242", "name": "Suragouni Jaya Shanmukha Priya", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010249": {"roll": "S20260010249", "name": "Tejas Navnath Ghalgir", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010252": {"roll": "S20260010252", "name": "Thondepu Sylesh Hawen Sai", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010254": {"roll": "S20260010254", "name": "Trijal M", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010260": {"roll": "S20260010260", "name": "Varshini S", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010261": {"roll": "S20260010261", "name": "Varthya Akhil naik", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010262": {"roll": "S20260010262", "name": "Vedant Pravin Wankhade", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010266": {"roll": "S20260010266", "name": "Yadlapalli Pranaya", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260010267": {"roll": "S20260010267", "name": "Yamini Shrinivas Uppari", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010270": {"roll": "S20260010270", "name": "Yella Sathvik", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "edl": 1}, "S20260010273": {"roll": "S20260010273", "name": "Yerri Bhanu Prakash Naidu", "branch": "Computer Science", "batch": "CSE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020275": {"roll": "S20260020275", "name": "Adithi Govindan", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "edl": 1}, "S20260020281": {"roll": "S20260020281", "name": "Ammaar aziz khan", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "edl": 1}, "S20260020284": {"roll": "S20260020284", "name": "Avichal Singh", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020285": {"roll": "S20260020285", "name": "Avula Bhargav", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020286": {"roll": "S20260020286", "name": "Bachu Santhosh Ruthwik", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "edl": 1}, "S20260020293": {"roll": "S20260020293", "name": "C Sravani", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020295": {"roll": "S20260020295", "name": "Chilka Vishal Reddy", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020297": {"roll": "S20260020297", "name": "Chodisetti Trichakra Raj Tanush", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020298": {"roll": "S20260020298", "name": "Devansh Chandani", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "edl": 1}, "S20260020300": {"roll": "S20260020300", "name": "Dharavath venkatesh", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020302": {"roll": "S20260020302", "name": "Divakar", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020307": {"roll": "S20260020307", "name": "Gudimetla Sai Abhiram", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "edl": 1}, "S20260020311": {"roll": "S20260020311", "name": "Jaitashri Kinthada", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020312": {"roll": "S20260020312", "name": "Jamulamadugu Yashwanth", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020316": {"roll": "S20260020316", "name": "Kandalam Hasini", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020320": {"roll": "S20260020320", "name": "Kishore J", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "edl": 1}, "S20260020321": {"roll": "S20260020321", "name": "Kommavar Sai Sreehith", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020322": {"roll": "S20260020322", "name": "Kommineni deekshita sai", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020324": {"roll": "S20260020324", "name": "Kuruba Kalpana", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "edl": 1}, "S20260020328": {"roll": "S20260020328", "name": "Meeniga Rakshitha", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020336": {"roll": "S20260020336", "name": "Pasham Aarush Reddy", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "edl": 1}, "S20260020338": {"roll": "S20260020338", "name": "Pavuluri Sahith Chowdary", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "edl": 1}, "S20260020339": {"roll": "S20260020339", "name": "Pokala Hasini Reddy", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "ee": 1}, "S20260020341": {"roll": "S20260020341", "name": "Pratham Palabatla", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 5, "ee": 1}, "S20260020343": {"roll": "S20260020343", "name": "Preethi Gnanavel", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 2, "edl": 1}, "S20260020344": {"roll": "S20260020344", "name": "Pulkit Aditya", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 5, "edl": 1}, "S20260020350": {"roll": "S20260020350", "name": "Rudrashish Chakraborty", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 5, "edl": 1}, "S20260020352": {"roll": "S20260020352", "name": "Sahu Shubhrajit Hrushikesh", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 5, "edl": 1}, "S20260020353": {"roll": "S20260020353", "name": "Satwik Kulkarni", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 5, "edl": 1}, "S20260020354": {"roll": "S20260020354", "name": "Sayyad Galib Junaid", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 5, "ee": 1}, "S20260020360": {"roll": "S20260020360", "name": "Thanikonda Puneeth Prabhu", "branch": "Electronics and Communication", "batch": "ECE", "cp": 2, "dsma": 5, "edl": 1}, "S20260030369": {"roll": "S20260030369", "name": "Abdulla Najvan Uk", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 2, "dsma": 5, "ee": 1}, "S20260030370": {"roll": "S20260030370", "name": "Abhishek Kumar", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 2, "dsma": 5, "ee": 1}, "S20260030372": {"roll": "S20260030372", "name": "Aditya Bhaskar Tangde", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 2, "dsma": 5, "ee": 1}, "S20260030375": {"roll": "S20260030375", "name": "Amitesh A", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 2, "dsma": 5, "edl": 1}, "S20260030376": {"roll": "S20260030376", "name": "Anushka", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 2, "dsma": 2, "edl": 1}, "S20260030381": {"roll": "S20260030381", "name": "Bathula Srinidhi", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 2, "dsma": 2, "edl": 1}, "S20260030386": {"roll": "S20260030386", "name": "Gajula Vardhan", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 2, "dsma": 5, "ee": 1}, "S20260030387": {"roll": "S20260030387", "name": "Gandhavalla.Jaya Lasya", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 2, "dsma": 2, "ee": 1}, "S20260030395": {"roll": "S20260030395", "name": "Kortha Rajdeep Reddy", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 2, "dsma": 5, "ee": 1}, "S20260030396": {"roll": "S20260030396", "name": "Krish Singh", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 2, "dsma": 5, "ee": 1}, "S20260030417": {"roll": "S20260030417", "name": "Sahitya Raj", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 2, "dsma": 5, "edl": 1}, "S20260030420": {"roll": "S20260030420", "name": "Shaik Naushaad", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 2, "dsma": 5, "ee": 1}, "S20260030430": {"roll": "S20260030430", "name": "Ukey atharva sheshraj", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 2, "dsma": 5, "ee": 1}, "S20260030431": {"roll": "S20260030431", "name": "Vadthyavath Siddu Naik", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 2, "dsma": 5, "ee": 1}, "S20260010018": {"roll": "S20260010018", "name": "Ammineni Tejanshu", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010037": {"roll": "S20260010037", "name": "Bantu Manvitha", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010044": {"roll": "S20260010044", "name": "Bollineni Rathan Teja", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010047": {"roll": "S20260010047", "name": "Chaganti Gayatri Moksha", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010050": {"roll": "S20260010050", "name": "Chamakuri yaswitha", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010057": {"roll": "S20260010057", "name": "Deetya Reddy Kalluri", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010058": {"roll": "S20260010058", "name": "Deshabhathini Sriram", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010065": {"roll": "S20260010065", "name": "Duppati Nipun Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010077": {"roll": "S20260010077", "name": "Greeshma Reddy Meda", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010081": {"roll": "S20260010081", "name": "Gulugulurineelima", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010084": {"roll": "S20260010084", "name": "H Vidya Shree", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010086": {"roll": "S20260010086", "name": "Harshini Ravi", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010090": {"roll": "S20260010090", "name": "Jakku Sinduja", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010092": {"roll": "S20260010092", "name": "Jay sachin karnavat", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010103": {"roll": "S20260010103", "name": "Kanakala Jaya Vishnu Priya", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010104": {"roll": "S20260010104", "name": "Kandimalla Nikhil Krishna Sai", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010108": {"roll": "S20260010108", "name": "Kanugula Vinuthna", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010123": {"roll": "S20260010123", "name": "Kotnur Hanifa Banu", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010124": {"roll": "S20260010124", "name": "Kottisa Tarun Teja", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010127": {"roll": "S20260010127", "name": "Kuruva Manjunath", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010128": {"roll": "S20260010128", "name": "Kushagra Devanda", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010131": {"roll": "S20260010131", "name": "Lavudi harshitha", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010136": {"roll": "S20260010136", "name": "Lovisetti Vaishnavi", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010146": {"roll": "S20260010146", "name": "Malgari Pranavi Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010147": {"roll": "S20260010147", "name": "Manaswini Nandipati", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010156": {"roll": "S20260010156", "name": "Merla Jyothirmayi", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010162": {"roll": "S20260010162", "name": "Monika K M", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010173": {"roll": "S20260010173", "name": "Narra Prudvidar Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010174": {"roll": "S20260010174", "name": "Narra Sahasra", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010178": {"roll": "S20260010178", "name": "Nripendra Babu H R", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010190": {"roll": "S20260010190", "name": "Prachi Pramod Khandare", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010205": {"roll": "S20260010205", "name": "Rishika dubey", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010211": {"roll": "S20260010211", "name": "Saka Lakshmi Ratna Srivarshini", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010217": {"roll": "S20260010217", "name": "Santhosh V", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010220": {"roll": "S20260010220", "name": "Sarvasuddi Ram Charan Teja", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010224": {"roll": "S20260010224", "name": "Shaik Mohammed Mubbashir Adeeb", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010225": {"roll": "S20260010225", "name": "Shaik Shabbeer Ali", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010227": {"roll": "S20260010227", "name": "Shikshit yadav", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010229": {"roll": "S20260010229", "name": "Siddhant Sanjay Daud", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010230": {"roll": "S20260010230", "name": "Sigarambotla Prajwal", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010235": {"roll": "S20260010235", "name": "Srimanas Perambuduri", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010237": {"roll": "S20260010237", "name": "Sudharsan J", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010239": {"roll": "S20260010239", "name": "Sundram singh", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010243": {"roll": "S20260010243", "name": "Suram Manju Sree", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010245": {"roll": "S20260010245", "name": "Tallam Deepthi Bhavana", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010248": {"roll": "S20260010248", "name": "Tejas Gopal Pagrut", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010251": {"roll": "S20260010251", "name": "Thondamanati Harsha Vardhan Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010253": {"roll": "S20260010253", "name": "Thumar Yashvi Shashikantbhai", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010256": {"roll": "S20260010256", "name": "Usakoila Snuhith", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010258": {"roll": "S20260010258", "name": "Vaibhav Ranwasiya", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010264": {"roll": "S20260010264", "name": "Vishwak Mogudumpuram", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "edl": 2}, "S20260010269": {"roll": "S20260010269", "name": "Yash Singh", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010271": {"roll": "S20260010271", "name": "Yellati Reshwanth", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260010272": {"roll": "S20260010272", "name": "Yeluri Bincy Joel", "branch": "Computer Science", "batch": "CSE", "cp": 3, "dsma": 3, "ee": 2}, "S20260020274": {"roll": "S20260020274", "name": "Adepu Ananya", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020282": {"roll": "S20260020282", "name": "Amogh P Kolathaya", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020287": {"roll": "S20260020287", "name": "Batchu Akarsh", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020289": {"roll": "S20260020289", "name": "Bavirisetti Harsha Vardhan", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "ee": 2}, "S20260020290": {"roll": "S20260020290", "name": "Bijjam Mahanth Reddy", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020291": {"roll": "S20260020291", "name": "Borem Shiva Pranay Reddy", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "ee": 2}, "S20260020296": {"roll": "S20260020296", "name": "Chintala Sai Smruti Sahitya", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020301": {"roll": "S20260020301", "name": "Dharshan Senthilkumar Pushparani", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020303": {"roll": "S20260020303", "name": "Elakkiya P", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020304": {"roll": "S20260020304", "name": "Elaneethan S", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "ee": 2}, "S20260020325": {"roll": "S20260020325", "name": "Mahi Singh", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020326": {"roll": "S20260020326", "name": "Malothu Sai Ram", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "ee": 2}, "S20260020329": {"roll": "S20260020329", "name": "Minnila M P", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020330": {"roll": "S20260020330", "name": "Mittapalli Yasaswini", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020333": {"roll": "S20260020333", "name": "Nagireddypalli Sainath Reddy", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "ee": 2}, "S20260020335": {"roll": "S20260020335", "name": "Paladugu Mahith", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020337": {"roll": "S20260020337", "name": "Patel Dhairya Suresh", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020340": {"roll": "S20260020340", "name": "Pragadeesh B", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "ee": 2}, "S20260020345": {"roll": "S20260020345", "name": "Ravinuthala Naga Mohana Rushi Kumar", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020347": {"roll": "S20260020347", "name": "Revanshu Sudhir Gawai", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "ee": 2}, "S20260020349": {"roll": "S20260020349", "name": "Routhu Mani Teja", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "ee": 2}, "S20260020355": {"roll": "S20260020355", "name": "Shaik Mohammed Raiyan Wasi", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020356": {"roll": "S20260020356", "name": "Sharvesh V", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020358": {"roll": "S20260020358", "name": "Suki S", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020361": {"roll": "S20260020361", "name": "Thota mohana sri satya sai avinash", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020362": {"roll": "S20260020362", "name": "U Naveen", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 5, "edl": 2}, "S20260020363": {"roll": "S20260020363", "name": "Udatha Divyateja", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 3, "edl": 2}, "S20260020364": {"roll": "S20260020364", "name": "Vasudevan M", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 5, "ee": 2}, "S20260020366": {"roll": "S20260020366", "name": "Viraj Kate", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 5, "edl": 2}, "S20260020367": {"roll": "S20260020367", "name": "Yarramaneni Yasahswiram", "branch": "Electronics and Communication", "batch": "ECE", "cp": 3, "dsma": 5, "edl": 2}, "S20260030368": {"roll": "S20260030368", "name": "Aarush Agarwal", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "edl": 2}, "S20260030371": {"roll": "S20260030371", "name": "Adigarla Jijnash", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "ee": 2}, "S20260030373": {"roll": "S20260030373", "name": "Alichala Aravind Sai", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "edl": 2}, "S20260030377": {"roll": "S20260030377", "name": "Arelli Srivaidik", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "ee": 2}, "S20260030382": {"roll": "S20260030382", "name": "Bollepalli Sandeep Chowdary", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "edl": 2}, "S20260030383": {"roll": "S20260030383", "name": "Bukke Divya Sharvani", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 3, "ee": 2}, "S20260030384": {"roll": "S20260030384", "name": "Chalasani Pranavi", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 3, "ee": 2}, "S20260030388": {"roll": "S20260030388", "name": "Gangarapu vijaya malleswara Reddy", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "edl": 2}, "S20260030391": {"roll": "S20260030391", "name": "Guddety Satwik Reddy", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "edl": 2}, "S20260030393": {"roll": "S20260030393", "name": "Keerthan Myakala", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "edl": 2}, "S20260030394": {"roll": "S20260030394", "name": "Khawale shiv ramprasad", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "edl": 2}, "S20260030397": {"roll": "S20260030397", "name": "Kudupudi Lakshmi Asritha", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 3, "edl": 2}, "S20260030398": {"roll": "S20260030398", "name": "Kutagulla Naga Pranav", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "ee": 2}, "S20260030399": {"roll": "S20260030399", "name": "Lingineni Vedika Krishna", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 3, "edl": 2}, "S20260030400": {"roll": "S20260030400", "name": "Marripati Gowrish", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "ee": 2}, "S20260030401": {"roll": "S20260030401", "name": "Medikonduri Charan Ganesh", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "ee": 2}, "S20260030402": {"roll": "S20260030402", "name": "Meka sai shloka", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 3, "edl": 2}, "S20260030403": {"roll": "S20260030403", "name": "Merugu Snigdha", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 3, "ee": 2}, "S20260030405": {"roll": "S20260030405", "name": "Nageswaran Sairam", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "edl": 2}, "S20260030412": {"roll": "S20260030412", "name": "Posa Venkata Sai Gnana Prasuna Kumar", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "edl": 2}, "S20260030414": {"roll": "S20260030414", "name": "Rahul", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "ee": 2}, "S20260030418": {"roll": "S20260030418", "name": "Sanaboyina mohan sai", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "ee": 2}, "S20260030419": {"roll": "S20260030419", "name": "Saumita Biswas", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 3, "ee": 2}, "S20260030422": {"roll": "S20260030422", "name": "Shiven Rana", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 5, "edl": 2}, "S20260030428": {"roll": "S20260030428", "name": "Swarasya Mule", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 3, "dsma": 3, "edl": 2}, "S20250010235": {"roll": "S20250010235", "name": "Sitammagari Jagadiswar Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 1}, "S20260010006": {"roll": "S20260010006", "name": "Abhinav Singh", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010014": {"roll": "S20260010014", "name": "Akshaj P", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010033": {"roll": "S20260010033", "name": "Ayush", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010034": {"roll": "S20260010034", "name": "Ayush Pal Singh", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010038": {"roll": "S20260010038", "name": "Bellam Kowshik", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010041": {"roll": "S20260010041", "name": "Bhukya Sanjay", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010043": {"roll": "S20260010043", "name": "Bolisetti Venkata Satya Parthiv", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010056": {"roll": "S20260010056", "name": "Darshan S", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010059": {"roll": "S20260010059", "name": "Devana sai viswa srujan reddy", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010067": {"roll": "S20260010067", "name": "Ethan Joseph", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010069": {"roll": "S20260010069", "name": "Ganapareddy Akshay Lokesh", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010073": {"roll": "S20260010073", "name": "Gollapalli Lokendra", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010080": {"roll": "S20260010080", "name": "Gugloth Parimal Chandan", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010085": {"roll": "S20260010085", "name": "Hari Krishna O", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010087": {"roll": "S20260010087", "name": "Ippaka Vamsi Sai Kumar", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010093": {"roll": "S20260010093", "name": "Jhanavarshan R S", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010096": {"roll": "S20260010096", "name": "Juturu surya hithesh", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010101": {"roll": "S20260010101", "name": "Kalidindi Sharodh Varma", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010110": {"roll": "S20260010110", "name": "Karthikeyan P", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010116": {"roll": "S20260010116", "name": "Khola Pruthviraj Rathod", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010119": {"roll": "S20260010119", "name": "Konathala Navneet", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010122": {"roll": "S20260010122", "name": "Koracha Srisai", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010143": {"roll": "S20260010143", "name": "Maganti sri sai Charan tej", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010149": {"roll": "S20260010149", "name": "Mannela shashanth kumar reddy", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010002": {"roll": "S20260010002", "name": "Aahan Mathur", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010003": {"roll": "S20260010003", "name": "Aahil Mohammed P R", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010010": {"roll": "S20260010010", "name": "Aditya Sharma", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010020": {"roll": "S20260010020", "name": "Anees Rehuman Ahammad Kunju", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010024": {"roll": "S20260010024", "name": "Anugoju Varshith", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010027": {"roll": "S20260010027", "name": "Arulkumar Somasundaram", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010030": {"roll": "S20260010030", "name": "Ashmit Chanana", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010032": {"roll": "S20260010032", "name": "Avikshith P Rao", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010040": {"roll": "S20260010040", "name": "Bhimireddy Sushanth", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010042": {"roll": "S20260010042", "name": "Bhupendra Kumar", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010055": {"roll": "S20260010055", "name": "Darisa Uday Sai", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010062": {"roll": "S20260010062", "name": "Dhruv Mahesh Kothari", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010063": {"roll": "S20260010063", "name": "Dhurav Pratap Singh", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010068": {"roll": "S20260010068", "name": "Fayad Mohammed Anzari", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010070": {"roll": "S20260010070", "name": "Gandrotula Jayavardhan", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010071": {"roll": "S20260010071", "name": "Garud Vedant Laxman", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010072": {"roll": "S20260010072", "name": "Golla Goutham", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010075": {"roll": "S20260010075", "name": "Gowtham P", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010088": {"roll": "S20260010088", "name": "Ishaan Dhiman", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010091": {"roll": "S20260010091", "name": "Jarpula sunil", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010094": {"roll": "S20260010094", "name": "Joshi Rugved Suhas", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010099": {"roll": "S20260010099", "name": "Kabir Chandrashekhar Bagul", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010106": {"roll": "S20260010106", "name": "Kanike Sri Hari Haran", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010109": {"roll": "S20260010109", "name": "Karam Anand Kumar", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010114": {"roll": "S20260010114", "name": "Kethavath Harshith Rathod", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010115": {"roll": "S20260010115", "name": "Khazi Mohammed Fahad", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010118": {"roll": "S20260010118", "name": "Kommindala Sahith", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010126": {"roll": "S20260010126", "name": "Kulla Abhinav", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010133": {"roll": "S20260010133", "name": "Lingaladinne Mojith Simha Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010140": {"roll": "S20260010140", "name": "Madala Karthikeya", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010141": {"roll": "S20260010141", "name": "Madanala Rithwik", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010142": {"roll": "S20260010142", "name": "Maddala Anish", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010145": {"roll": "S20260010145", "name": "Makwana Siddharth Vijaykumar", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010148": {"roll": "S20260010148", "name": "Manchala Deekshith", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010150": {"roll": "S20260010150", "name": "Marry Yasodhar", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010154": {"roll": "S20260010154", "name": "Meeth Jain", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010155": {"roll": "S20260010155", "name": "Meghansh Bhargava", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010161": {"roll": "S20260010161", "name": "Mohammed Anas Hisham K", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010165": {"roll": "S20260010165", "name": "Mucheli Madhavsai", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010166": {"roll": "S20260010166", "name": "Muhammad Abaan Pasha", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010181": {"roll": "S20260010181", "name": "P M Abhinav", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010183": {"roll": "S20260010183", "name": "Pallap Nagasai Sthithapragna", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010199": {"roll": "S20260010199", "name": "Ramireddy gari Karthik Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010204": {"roll": "S20260010204", "name": "Ribhu Paul", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010213": {"roll": "S20260010213", "name": "Samarth Nair", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010222": {"roll": "S20260010222", "name": "Saud Bin Abdul Mutallib", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010231": {"roll": "S20260010231", "name": "Siva Sisir Marla", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010232": {"roll": "S20260010232", "name": "Somala Maruthi Vara Prasad", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010234": {"roll": "S20260010234", "name": "Sreepada Vallabh Alluri", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010241": {"roll": "S20260010241", "name": "Sunkara Ajitesh Sai", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010244": {"roll": "S20260010244", "name": "Sureshbabu Punethkumar", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010246": {"roll": "S20260010246", "name": "Tanish", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260010247": {"roll": "S20260010247", "name": "Tanishq Vitthal Kadam", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010255": {"roll": "S20260010255", "name": "Uppalapati Harshith Kumar Reddy", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010257": {"roll": "S20260010257", "name": "Vaibhav Chahar", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010259": {"roll": "S20260010259", "name": "Varad Kantaprasad Zanwar", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "ee": 2}, "S20260010268": {"roll": "S20260010268", "name": "Yash Punia", "branch": "Computer Science", "batch": "CSE", "cp": 4, "dsma": 4, "edl": 2}, "S20260020276": {"roll": "S20260020276", "name": "Aditya Kaushal", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 4, "edl": 2}, "S20260020279": {"roll": "S20260020279", "name": "Akil Rayees", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 4, "edl": 2}, "S20260020280": {"roll": "S20260020280", "name": "Aman Yadav", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 4, "edl": 2}, "S20260020283": {"roll": "S20260020283", "name": "Atharva Amar Mankal", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "edl": 2}, "S20260020288": {"roll": "S20260020288", "name": "Bathula Lokesh Reddy", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "edl": 2}, "S20260020294": {"roll": "S20260020294", "name": "C.Zirtluanga", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "edl": 2}, "S20260020306": {"roll": "S20260020306", "name": "Ghanta Sai Venkata Sanjeev Reddy", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "ee": 2}, "S20260020308": {"roll": "S20260020308", "name": "Gudla Suvan Karthikeya", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "edl": 2}, "S20260020309": {"roll": "S20260020309", "name": "Himesh Ninama", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "ee": 2}, "S20260020315": {"roll": "S20260020315", "name": "Jonnadula Nishanth krishna", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "edl": 2}, "S20260020317": {"roll": "S20260020317", "name": "Kandhavel A", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "edl": 2}, "S20260020318": {"roll": "S20260020318", "name": "Kartik Bhudeka", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "ee": 2}, "S20260020327": {"roll": "S20260020327", "name": "Mayank", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "ee": 2}, "S20260020331": {"roll": "S20260020331", "name": "Mutyala Sri Sai Virendra", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "edl": 2}, "S20260020346": {"roll": "S20260020346", "name": "Reguri Niroop Reddy", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "edl": 2}, "S20260020348": {"roll": "S20260020348", "name": "Rithuprasad R", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "ee": 2}, "S20260020357": {"roll": "S20260020357", "name": "Siripuram pardhiv", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "ee": 2}, "S20260020365": {"roll": "S20260020365", "name": "Vetriselvan Divakar", "branch": "Electronics and Communication", "batch": "ECE", "cp": 4, "dsma": 5, "edl": 2}, "S20260030378": {"roll": "S20260030378", "name": "Avula Chaithanya Krishna", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 4, "dsma": 5, "edl": 2}, "S20260030385": {"roll": "S20260030385", "name": "Chinnapaka Vivekh Vishwa Teja", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 4, "dsma": 5, "ee": 2}, "S20260030389": {"roll": "S20260030389", "name": "Ganti Sanjay", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 4, "dsma": 5, "edl": 2}, "S20260030406": {"roll": "S20260030406", "name": "Navarag Vangapally", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 4, "dsma": 5, "edl": 2}, "S20260030413": {"roll": "S20260030413", "name": "Prajwal Battina", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 4, "dsma": 5, "edl": 2}, "S20260030416": {"roll": "S20260030416", "name": "Rayi Varun", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 4, "dsma": 5, "ee": 2}, "S20260030421": {"roll": "S20260030421", "name": "Shaurya Kumar", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 4, "dsma": 5, "ee": 2}, "S20260030423": {"roll": "S20260030423", "name": "Siddharth Bartwal", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 4, "dsma": 5, "edl": 2}, "S20260030426": {"roll": "S20260030426", "name": "Sreeramdasu Meeraj Krishna Padmasali", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 4, "dsma": 5, "ee": 2}, "S20260030427": {"roll": "S20260030427", "name": "Sukshith Girish Gowda", "branch": "AI & Data Science", "batch": "AI&DS", "cp": 4, "dsma": 5, "edl": 2}, "S20260030409": {"roll": "S20260030409", "name": "Palla Karthik", "branch": "AI & Data Science", "batch": "AI&DS", "dsma": 5, "ee": 2}};
+    const INSTRUCTORS = {
+        "CP1": "Dr. Kartick Sutradhar",
+        "CP2": "Dr. Bulla Rajesh",
+        "CP3": "Dr. Hemant Kumar",
+        "CP4": "Dr. Hemant Kumar",
+        "DLD1": "Dr. Achintya Sarkar",
+        "DLD2": "Dr. V. Ramesh Kumar",
+        "DLD3": "Dr. Raja Vara Prasad / Dr. Sivanath Choudary",
+        "DLD4": "Dr. Paul Braineard",
+        "OCW1": "Dr. Shiv Nath Chaudhri",
+        "OCW2": "Dr. U Somalatha",
+        "OCW3": "Dr. Sakthi Swaroop",
+        "OCW4": "Dr. Jaykumar Lachure",
+        "DSMA1": "Dr. Jahnabi Chakravarty",
+        "DSMA2": "Mrs. Srivalli",
+        "DSMA3": "Dr. Shiv Mohan",
+        "DSMA4": "Dr. Shiv Mohan",
+        "DSMA5": "Dr. Jahnabi Chakravarty",
+        "EE1": "Dr. Kuchipudi Kumar Raja",
+        "EE2": "Dr. Kuchipudi Kumar Raja",
+        "EDL1": "Dr. Kuchipudi Kumar Raja",
+        "EDL2": "Dr. Kuchipudi Kumar Raja"
+    };
+
+
+    /*
+     * UG1 TIMETABLE
+     * Each weekday contains the published time slots.
+     * The backend will tell us which sections belong to the student.
+     */
+    /*
+     * UG1 TIMETABLE DATA
+     * Source: Time table M2026.pdf, UG1 table.
+     * CP/DLD/OCW and DSMA are selected from the student's backend sections.
+     * EE/EDL come from the published SEED section lists.
+     * FHVE appears for UG1 on Saturday in the master timetable.
+     */
+    const SECTION_TIMETABLE = {
+        "CP1": {
+                "Monday": [
+                        [
+                                "14:15",
+                                "15:15",
+                                "G08"
+                        ]
+                ],
+                "Tuesday": [
+                        [
+                                "16:30",
+                                "17:30",
+                                "G06"
+                        ]
+                ],
+                "Wednesday": [
+                        [
+                                "08:45",
+                                "09:45",
+                                "Lab 103"
+                        ],
+                        [
+                                "09:45",
+                                "10:45",
+                                "Lab 103"
+                        ]
+                ],
+                "Thursday": [
+                        [
+                                "09:45",
+                                "10:45",
+                                "G09"
+                        ]
+                ]
+        },
+        "CP2": {
+                "Tuesday": [
+                        [
+                                "15:15",
+                                "16:15",
+                                "G09"
+                        ]
+                ],
+                "Wednesday": [
+                        [
+                                "11:00",
+                                "12:00",
+                                "G08"
+                        ]
+                ],
+                "Thursday": [
+                        [
+                                "11:00",
+                                "12:00",
+                                "Lab 103"
+                        ],
+                        [
+                                "12:00",
+                                "13:00",
+                                "Lab 103"
+                        ]
+                ],
+                "Friday": [
+                        [
+                                "12:00",
+                                "13:00",
+                                "G09"
+                        ]
+                ]
+        },
+        "CP3": {
+                "Monday": [
+                        [
+                                "11:00",
+                                "12:00",
+                                "Lab 103"
+                        ],
+                        [
+                                "12:00",
+                                "13:00",
+                                "Lab 103"
+                        ],
+                        [
+                                "15:15",
+                                "16:15",
+                                "G08"
+                        ]
+                ],
+                "Thursday": [
+                        [
+                                "09:45",
+                                "10:45",
+                                "G07"
+                        ]
+                ],
+                "Friday": [
+                        [
+                                "12:00",
+                                "13:00",
+                                "G06"
+                        ]
+                ]
+        },
+        "CP4": {
+                "Tuesday": [
+                        [
+                                "08:45",
+                                "09:45",
+                                "Lab 103"
+                        ],
+                        [
+                                "09:45",
+                                "10:45",
+                                "Lab 103"
+                        ],
+                        [
+                                "15:15",
+                                "16:15",
+                                "B03"
+                        ]
+                ],
+                "Thursday": [
+                        [
+                                "14:15",
+                                "15:15",
+                                "G08"
+                        ]
+                ],
+                "Friday": [
+                        [
+                                "14:15",
+                                "15:15",
+                                "G09"
+                        ]
+                ]
+        },
+        "DLD1": {
+                "Monday": [
+                        [
+                                "11:00",
+                                "12:00",
+                                "G09"
+                        ]
+                ],
+                "Tuesday": [
+                        [
+                                "08:45",
+                                "09:45",
+                                "Lab 114/102"
+                        ],
+                        [
+                                "09:45",
+                                "10:45",
+                                "Lab 114/102"
+                        ],
+                        [
+                                "14:15",
+                                "15:15",
+                                "B03"
+                        ]
+                ],
+                "Thursday": [
+                        [
+                                "11:00",
+                                "12:00",
+                                "G09"
+                        ]
+                ]
+        },
+        "DLD2": {
+                "Monday": [
+                        [
+                                "11:00",
+                                "12:00",
+                                "G08"
+                        ]
+                ],
+                "Tuesday": [
+                        [
+                                "11:00",
+                                "12:00",
+                                "G08"
+                        ]
+                ],
+                "Wednesday": [
+                        [
+                                "15:15",
+                                "16:15",
+                                "G08"
+                        ]
+                ],
+                "Friday": [
+                        [
+                                "14:15",
+                                "15:15",
+                                "Lab 114/102"
+                        ],
+                        [
+                                "15:15",
+                                "16:15",
+                                "Lab 114/102"
+                        ]
+                ]
+        },
+        "DLD3": {
+                "Tuesday": [
+                        [
+                                "11:00",
+                                "12:00",
+                                "Lab 114/102"
+                        ],
+                        [
+                                "12:00",
+                                "13:00",
+                                "Lab 114/102"
+                        ]
+                ],
+                "Wednesday": [
+                        [
+                                "09:45",
+                                "10:45",
+                                "G07"
+                        ]
+                ],
+                "Thursday": [
+                        [
+                                "11:00",
+                                "12:00",
+                                "G07"
+                        ]
+                ],
+                "Friday": [
+                        [
+                                "11:00",
+                                "12:00",
+                                "G08"
+                        ]
+                ]
+        },
+        "DLD4": {
+                "Tuesday": [
+                        [
+                                "11:00",
+                                "12:00",
+                                "G09"
+                        ]
+                ],
+                "Wednesday": [
+                        [
+                                "08:45",
+                                "09:45",
+                                "Lab 114/102"
+                        ],
+                        [
+                                "09:45",
+                                "10:45",
+                                "Lab 114/102"
+                        ],
+                        [
+                                "11:00",
+                                "12:00",
+                                "G04"
+                        ],
+                        [
+                                "14:15",
+                                "15:15",
+                                "G09"
+                        ]
+                ]
+        },
+        "OCW1": {
+                "Monday": [
+                        [
+                                "08:45",
+                                "09:45",
+                                "Lab 103"
+                        ],
+                        [
+                                "09:45",
+                                "10:45",
+                                "Lab 103"
+                        ]
+                ],
+                "Wednesday": [
+                        [
+                                "11:00",
+                                "12:00",
+                                "G09"
+                        ]
+                ],
+                "Thursday": [
+                        [
+                                "08:45",
+                                "09:45",
+                                "G08"
+                        ]
+                ],
+                "Friday": [
+                        [
+                                "08:45",
+                                "09:45",
+                                "G09"
+                        ]
+                ]
+        },
+        "OCW2": {
+                "Monday": [
+                        [
+                                "14:15",
+                                "15:15",
+                                "Lab 103"
+                        ],
+                        [
+                                "15:15",
+                                "16:15",
+                                "Lab 103"
+                        ]
+                ],
+                "Tuesday": [
+                        [
+                                "09:45",
+                                "10:45",
+                                "G09"
+                        ]
+                ],
+                "Thursday": [
+                        [
+                                "14:15",
+                                "15:15",
+                                "B05"
+                        ]
+                ],
+                "Friday": [
+                        [
+                                "11:00",
+                                "12:00",
+                                "G09"
+                        ]
+                ]
+        },
+        "OCW3": {
+                "Monday": [
+                        [
+                                "14:15",
+                                "15:15",
+                                "G07"
+                        ]
+                ],
+                "Tuesday": [
+                        [
+                                "14:15",
+                                "15:15",
+                                "Lab 103"
+                        ],
+                        [
+                                "15:15",
+                                "16:15",
+                                "Lab 103"
+                        ],
+                        [
+                                "16:30",
+                                "17:30",
+                                "G07"
+                        ]
+                ],
+                "Friday": [
+                        [
+                                "15:15",
+                                "16:15",
+                                "G07"
+                        ]
+                ]
+        },
+        "OCW4": {
+                "Monday": [
+                        [
+                                "08:45",
+                                "09:45",
+                                "G08"
+                        ]
+                ],
+                "Tuesday": [
+                        [
+                                "12:00",
+                                "13:00",
+                                "G08"
+                        ]
+                ],
+                "Thursday": [
+                        [
+                                "08:45",
+                                "09:45",
+                                "Lab 103"
+                        ],
+                        [
+                                "09:45",
+                                "10:45",
+                                "Lab 103"
+                        ],
+                        [
+                                "12:00",
+                                "13:00",
+                                "G08"
+                        ]
+                ]
+        },
+        "DSMA1": {
+                "Tuesday": [
+                        [
+                                "15:15",
+                                "16:15",
+                                "G08"
+                        ]
+                ],
+                "Thursday": [
+                        [
+                                "12:00",
+                                "13:00",
+                                "G09"
+                        ]
+                ],
+                "Friday": [
+                        [
+                                "12:00",
+                                "13:00",
+                                "G07"
+                        ]
+                ]
+        },
+        "DSMA2": {
+                "Monday": [
+                        [
+                                "09:45",
+                                "10:45",
+                                "G08"
+                        ]
+                ],
+                "Tuesday": [
+                        [
+                                "14:15",
+                                "15:15",
+                                "G09"
+                        ]
+                ],
+                "Thursday": [
+                        [
+                                "15:15",
+                                "16:15",
+                                "G07"
+                        ]
+                ],
+                "Friday": [
+                        [
+                                "09:45",
+                                "10:45",
+                                "G07"
+                        ]
+                ]
+        },
+        "DSMA3": {
+                "Monday": [
+                        [
+                                "09:45",
+                                "10:45",
+                                "G07"
+                        ]
+                ],
+                "Tuesday": [
+                        [
+                                "09:45",
+                                "10:45",
+                                "G08"
+                        ]
+                ],
+                "Wednesday": [
+                        [
+                                "12:00",
+                                "13:00",
+                                "G07"
+                        ]
+                ]
+        },
+        "DSMA4": {
+                "Monday": [
+                        [
+                                "12:00",
+                                "13:00",
+                                "G07"
+                        ]
+                ],
+                "Tuesday": [
+                        [
+                                "16:30",
+                                "17:30",
+                                "G09"
+                        ]
+                ],
+                "Wednesday": [
+                        [
+                                "15:15",
+                                "16:15",
+                                "G09"
+                        ]
+                ]
+        },
+        "DSMA5": {
+                "Monday": [
+                        [
+                                "16:30",
+                                "17:30",
+                                "G04"
+                        ]
+                ],
+                "Wednesday": [
+                        [
+                                "12:00",
+                                "13:00",
+                                "G09"
+                        ]
+                ],
+                "Thursday": [
+                        [
+                                "15:15",
+                                "16:15",
+                                "G09"
+                        ]
+                ],
+                "Friday": [
+                        [
+                                "09:45",
+                                "10:45",
+                                "G08"
+                        ]
+                ]
+        },
+        "EE1": {
+                "Friday": [
+                        [
+                                "16:30",
+                                "17:30",
+                                "G06"
+                        ],
+                        [
+                                "17:30",
+                                "18:30",
+                                "G06"
+                        ]
+                ]
+        },
+        "EE2": {
+                "Wednesday": [
+                        [
+                                "16:30",
+                                "17:30",
+                                "G08"
+                        ],
+                        [
+                                "17:30",
+                                "18:30",
+                                "G08"
+                        ]
+                ]
+        },
+        "EDL1": {
+                "Thursday": [
+                        [
+                                "16:30",
+                                "17:30",
+                                "G08"
+                        ],
+                        [
+                                "17:30",
+                                "18:30",
+                                "G08"
+                        ]
+                ]
+        },
+        "EDL2": {
+                "Saturday": [
+                        [
+                                "16:30",
+                                "17:30",
+                                "G04"
+                        ],
+                        [
+                                "17:30",
+                                "18:30",
+                                "G04"
+                        ]
+                ]
+        },
+        "FHVE": {}
+};
+
+    const COURSE_NAMES = {
+        "CP": "Computer Programming",
+        "DLD": "Digital Logic Design",
+        "OCW": "Overview of Computer Workshop",
+        "DSMA": "Discrete Structures and Matrix Algebra",
+        "EE": "Essential English",
+        "EDL": "Ethics in Every Day Life",
+        "FHVE": "Foundations in Human Values and Ethics"
+};
+
+    let timetable = {};
+
+    function buildStudentTimetable() {
+        const out = {
+            Monday: [], Tuesday: [], Wednesday: [],
+            Thursday: [], Friday: [], Saturday: []
+        };
+
+        const addSection = (code, section) => {
+            if (!section) return;
+            const rows = SECTION_TIMETABLE[code + section];
+            if (!rows) return;
+            Object.entries(rows).forEach(([day, items]) => {
+                items.forEach(([start, end, room]) => {
+                    const prefix = code;
+                    const source = code + section;
+                    out[day].push({
+                        start, end, room,
+                        subject: COURSE_NAMES[prefix],
+                        source,
+                        instructor: INSTRUCTORS[source] || ""
+                    });
+                });
+            });
+        };
+
+        const sectionNumber = (value) => {
+            if (value == null) return NaN;
+            const match = String(value).match(/(?:Sec)?\s*(\d+)/i);
+            return match ? Number(match[1]) : NaN;
+        };
+
+        const cp = sectionNumber(user?.cp);
+        const dsma = sectionNumber(user?.dsma);
+        const ee = sectionNumber(user?.ee);
+        const edl = sectionNumber(user?.edl);
+
+        if (cp >= 1 && cp <= 4) {
+            addSection("CP", cp);
+            addSection("DLD", cp);
+            addSection("OCW", cp);
+        }
+        if (dsma >= 1 && dsma <= 5) {
+            addSection("DSMA", dsma);
+        }
+        if (ee >= 1 && ee <= 2) {
+            addSection("EE", ee);
+        }
+        if (edl >= 1 && edl <= 2) {
+            addSection("EDL", edl);
+        }
+
+        /* FHVE Saturday timings are not confirmed in the published grid. */
+
+        Object.keys(out).forEach(day => {
+            out[day].sort((a,b) => parseTime(a.start) - parseTime(b.start));
+
+            const merged = [];
+            out[day].forEach(item => {
+                const prev = merged[merged.length - 1];
+                if (
+                    prev &&
+                    prev.end === item.start &&
+                    prev.subject === item.subject &&
+                    prev.room === item.room
+                ) {
+                    prev.end = item.end;
+                } else {
+                    merged.push({ ...item });
+                }
+            });
+            out[day] = merged;
+        });
+        return out;
+    }
+
+    function addBreaks(entries) {
+        const result = [];
+        const breaks = [
+            ["10:45","11:00","Break"],
+            ["13:00","14:15","Lunch"],
+            ["16:15","16:30","Break"]
+        ];
+        entries.forEach(item => {
+            const start = parseTime(item.start);
+            breaks.forEach(([bs,be,label]) => {
+                if (parseTime(bs) === start) {
+                    result.push({start:bs,end:be,break:label});
+                }
+            });
+            result.push(item);
+        });
+        return result;
+    }
+
+    /*
+     * CALENDAR DATA
+     */
+    const events = {
+        "2026-09-04": [{ type: "holiday", text: "Janmashtami · No classes" }],
+        "2026-09-07": [{ type: "academic", text: "Start of Class Work" }],
+        "2026-09-14": [{ type: "holiday", text: "Ganesh Chaturthi · No classes" }],
+        "2026-10-19": [{ type: "exam", text: "Mid Exam" }],
+        "2026-10-20": [{ type: "exam", text: "Mid Exam" }],
+        "2026-10-21": [{ type: "exam", text: "Mid Exam" }],
+        "2026-10-22": [{ type: "exam", text: "Mid Exam" }],
+        "2026-10-23": [{ type: "exam", text: "Mid Exam" }],
+        "2026-10-24": [{ type: "exam", text: "Mid Exam" }],
+        "2026-09-25": [{ type: "academic", text: "Performance Analysis-1" }],
+        "2026-10-01": [{ type: "special", text: "Friday timetable" }],
+        "2026-10-02": [{ type: "holiday", text: "Gandhi Jayanthi · No classes" }],
+        "2026-10-08": [{ type: "special", text: "Friday timetable" }],
+        "2026-10-09": [{ type: "special", text: "Thursday timetable" }],
+        "2026-10-20": [{ type: "holiday", text: "Dussehra · No classes" }],
+        "2026-11-08": [{ type: "holiday", text: "Diwali · No classes" }],
+        "2026-11-13": [{ type: "academic", text: "Performance Analysis-2" }],
+        "2026-12-08": [{ type: "special", text: "Thursday timetable" }],
+        "2026-12-09": [{ type: "exam", text: "END EXAM" }],
+        "2026-12-10": [{ type: "exam", text: "END EXAM" }],
+        "2026-12-11": [{ type: "exam", text: "END EXAM" }],
+        "2026-12-12": [{ type: "exam", text: "END EXAM" }],
+        "2026-12-13": [{ type: "exam", text: "END EXAM" }],
+        "2026-12-14": [{ type: "exam", text: "END EXAM" }],
+        "2026-12-15": [{ type: "exam", text: "END EXAM" }],
+        "2026-12-16": [{ type: "exam", text: "Lab Exam" }],
+        "2026-12-17": [{ type: "exam", text: "Lab Exam" }],
+        "2026-12-18": [{ type: "exam", text: "Lab Exam" }],
+        "2026-12-19": [{ type: "academic", text: "Paper Distribution" }],
+        "2026-12-21": [{ type: "academic", text: "Vacation for Student and Faculty" }],
+        "2026-12-22": [{ type: "academic", text: "Vacation for Student and Faculty" }],
+        "2026-12-27": [{ type: "holiday", text: "Winter Vacation · No classes" }],
+        "2026-12-28": [{ type: "holiday", text: "Winter Vacation · No classes" }],
+        "2026-12-29": [{ type: "holiday", text: "Winter Vacation · No classes" }],
+        "2026-12-30": [{ type: "holiday", text: "Winter Vacation · No classes" }],
+        "2026-12-31": [
+            { type: "holiday", text: "Winter Vacation · No classes" },
+            { type: "academic", text: "Performance Analysis-3" }
+        ],
+        /* Spring 2027 Almanac (UG1/2/3/4) */
+        "2027-01-01": [{ type: "holiday", text: "Winter Vacation · No classes" }],
+        "2027-01-02": [{ type: "holiday", text: "Winter Vacation · No classes" }],
+        "2027-01-03": [{ type: "holiday", text: "Winter Vacation · No classes" }],
+        "2027-01-04": [{ type: "academic", text: "Start of S2027 Class Work (Day 1)" }],
+        "2027-01-15": [{ type: "holiday", text: "Pongal · No classes" }],
+        "2027-01-20": [{ type: "academic", text: "Performance Analysis-1" }],
+        "2027-01-21": [{ type: "academic", text: "Performance Analysis-1" }],
+        "2027-01-26": [{ type: "holiday", text: "Republic Day · No classes" }],
+        "2027-02-15": [{ type: "special", text: "Friday timetable" }],
+        "2027-02-17": [{ type: "exam", text: "Honors / Project / WBD Evaluation" }],
+        "2027-02-18": [{ type: "exam", text: "MID Examination" }],
+        "2027-02-19": [{ type: "exam", text: "MID Examination" }],
+        "2027-02-20": [{ type: "exam", text: "MID Examination" }],
+        "2027-02-22": [{ type: "exam", text: "MID Examination" }],
+        "2027-02-23": [{ type: "exam", text: "MID Examination" }],
+        "2027-03-08": [{ type: "academic", text: "Performance Analysis-2" }],
+        "2027-03-09": [{ type: "academic", text: "Performance Analysis-2" }],
+        "2027-03-10": [{ type: "holiday", text: "Id-ul-Fitr · No classes" }],
+        "2027-03-11": [{ type: "special", text: "Wednesday timetable" }],
+        "2027-03-12": [{ type: "academic", text: "Abhisarga" }],
+        "2027-03-13": [{ type: "academic", text: "Abhisarga" }],
+        "2027-03-26": [{ type: "holiday", text: "Good Friday · No classes" }],
+        "2027-04-07": [{ type: "holiday", text: "Ugadhi · No classes" }],
+        "2027-04-12": [{ type: "special", text: "Friday timetable" }],
+        "2027-04-13": [{ type: "special", text: "Wednesday timetable" }],
+        "2027-04-14": [{ type: "exam", text: "Honors / Project / WBD Evaluation" }],
+        "2027-04-15": [{ type: "holiday", text: "Rama Navami · No classes" }],
+        "2027-04-16": [{ type: "exam", text: "END Exam" }],
+        "2027-04-17": [{ type: "exam", text: "END Exam" }],
+        "2027-04-19": [{ type: "holiday", text: "Mahavir Jayanthi · No classes" }],
+        "2027-04-20": [{ type: "exam", text: "END Exam" }],
+        "2027-04-21": [{ type: "exam", text: "END Exam" }],
+        "2027-04-22": [{ type: "exam", text: "END Exam" }],
+        "2027-04-23": [{ type: "exam", text: "END Exam" }],
+        "2027-04-24": [{ type: "exam", text: "END Exam" }],
+        "2027-04-26": [{ type: "exam", text: "END Exam" }],
+        "2027-04-27": [{ type: "exam", text: "END Exam" }],
+        "2027-04-28": [{ type: "exam", text: "END Exam" }],
+        "2027-04-29": [{ type: "exam", text: "END Exam" }],
+        "2027-04-30": [{ type: "exam", text: "END Exam" }],
+        "2027-05-01": [{ type: "exam", text: "END Exam" }],
+        "2027-05-03": [{ type: "exam", text: "Lab Exam (stay up to 10 May 2027)" }],
+        "2027-05-04": [{ type: "exam", text: "Lab Exam (stay up to 10 May 2027)" }],
+        "2027-05-05": [{ type: "exam", text: "Lab Exam (stay up to 10 May 2027)" }],
+        "2027-05-06": [{ type: "exam", text: "Lab Exam (stay up to 10 May 2027)" }],
+        "2027-05-07": [{ type: "exam", text: "Lab Exam (stay up to 10 May 2027)" }],
+        "2027-05-08": [{ type: "academic", text: "Paper Distribution" }],
+        "2027-05-10": [{ type: "academic", text: "Vacation starts for students" }],
+        "2027-05-13": [{ type: "academic", text: "Performance Analysis-3 / Grade Submission" }],
+        "2027-05-14": [{ type: "academic", text: "Performance Analysis-3 / Grade Submission" }],
+        "2027-05-17": [{ type: "academic", text: "Vacation for faculty" }]
+    };
+
+    /* Set to null once the Spring 2027 timetable is added. */
+    const TIMETABLE_PENDING_FROM = "2027-01-04";
+
+
+    /*
+     * USER DATA
+     * The actual student lookup is performed by Cloudflare.
+     */
+    let user = null;
+    let selectedDay = null;
+    let calendarDate = new Date();
+    let selectedCalendarDate = null;
+
+
+    const dayNames = [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+    ];
+
+    const teachingDays = [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+    ];
+
+
+    function pad(number) {
+        return String(number).padStart(2, "0");
+    }
+
+
+    function dateKey(date) {
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
+
+    function parseTime(time) {
+        const [hours, minutes] = time.split(":").map(Number);
+        return hours * 60 + minutes;
+    }
+
+
+    function durationText(start, end) {
+        const minutes = parseTime(end) - parseTime(start);
+
+        if (minutes < 60) {
+            return `${minutes} min`;
+        }
+
+        const hours = Math.floor(minutes / 60);
+        const remaining = minutes % 60;
+
+        if (remaining === 0) {
+            return `${hours} hr${hours > 1 ? "s" : ""}`;
+        }
+
+        return `${hours} hr ${remaining} min`;
+    }
+
+
+    function formatDate(date) {
+        return date.toLocaleDateString("en-IN", {
+            weekday: "long",
+            day: "numeric",
+            month: "short"
+        });
+    }
+
+
+    function greetingText() {
+        const hour = new Date().getHours();
+
+        if (hour < 12) return "Good morning";
+        if (hour < 17) return "Good afternoon";
+        return "Good evening";
+    }
+
+
+    function getEffectiveTimetableDay(date) {
+        const key = dateKey(date);
+        const special = events[key]?.find(event => event.type === "special");
+
+        if (special) {
+            const lower = special.text.toLowerCase();
+            for (const day of teachingDays) {
+                if (lower.includes(day.toLowerCase())) return day;
+            }
+        }
+
+        if (date.getDay() === 0) {
+            return "Monday";
+        }
+
+        return dayNames[date.getDay()];
+    }
+
+
+    function isHoliday(date) {
+        return events[dateKey(date)]?.some(event => event.type === "holiday") || false;
+    }
+
+
+    function getEvents(date) {
+        return events[dateKey(date)] || [];
+    }
+
+
+    function findNextClass(fromDate = new Date()) {
+        const search = new Date(fromDate);
+        search.setSeconds(0, 0);
+
+        for (let offset = 0; offset < 31; offset++) {
+            const date = new Date(search);
+            date.setDate(search.getDate() + offset);
+
+            if (TIMETABLE_PENDING_FROM && dateKey(date) >= TIMETABLE_PENDING_FROM) {
+                return null;
+            }
+
+            if (isHoliday(date)) continue;
+
+            let dayName = getEffectiveTimetableDay(date);
+
+            if (!timetable[dayName]) continue;
+
+            const classes = timetable[dayName].filter(item => !item.break);
+
+            for (const item of classes) {
+                const classStart = parseTime(item.start);
+
+                if (offset === 0) {
+                    const nowMinutes = search.getHours() * 60 + search.getMinutes();
+
+                    if (classStart <= nowMinutes) continue;
+                }
+
+                return {
+                    date,
+                    dayName,
+                    item
+                };
+            }
+        }
+
+        return null;
+    }
+
+
+    function getSelectedDateForDay(day) {
+        const now = new Date();
+
+        if (now.getDay() === 0) {
+            const monday = new Date(now);
+            monday.setDate(now.getDate() + 1);
+
+            if (day === "Monday") return monday;
+        }
+
+        const currentDayIndex = now.getDay();
+        const targetIndex = teachingDays.indexOf(day) + 1;
+
+        const result = new Date(now);
+        let diff = targetIndex - currentDayIndex;
+
+        if (currentDayIndex === 0) {
+            diff = targetIndex;
+        }
+
+        result.setDate(now.getDate() + diff);
+
+        return result;
+    }
+
+
+    function buildDaySelector() {
+        const container = document.getElementById("daySelector");
+        container.innerHTML = "";
+
+        const now = new Date();
+
+        let defaultDay;
+
+        if (now.getDay() === 0) {
+            defaultDay = "Monday";
+        } else {
+            defaultDay = dayNames[now.getDay()];
+        }
+
+        if (!selectedDay) {
+            selectedDay = defaultDay;
+        }
+
+        teachingDays.forEach(day => {
+            const date = getSelectedDateForDay(day);
+
+            const button = document.createElement("button");
+            button.className = "day-btn" + (selectedDay === day ? " active" : "");
+
+            button.innerHTML = `
+                ${day.slice(0, 3).toUpperCase()}
+                <span class="day-date">${date.getDate()}</span>
+            `;
+
+            button.onclick = () => {
+                selectedDay = day;
+                buildDaySelector();
+                renderSelectedDay();
+            };
+
+            container.appendChild(button);
+        });
+    }
+
+
+    function renderNextClass(date) {
+        const today = new Date();
+        const todayKey = dateKey(today);
+        const selectedKey = dateKey(date);
+
+        // For today, show the next upcoming class across future days when
+        // today's classes are finished. For a selected future day, show the
+        // first class scheduled on that day so students can see what's next.
+        let next;
+
+        if (selectedKey === todayKey) {
+            next = findNextClass(today);
+        } else if (date >= new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
+            const dayName = getEffectiveTimetableDay(date);
+            const classes = (timetable[dayName] || []).filter(item => !item.break);
+
+            if (isHoliday(date) || !classes.length) return "";
+
+            next = { date: new Date(date), dayName, item: classes[0] };
+        } else {
+            return "";
+        }
+
+        if (!next) return "";
+
+        const now = new Date();
+        const target = new Date(next.date);
+        const [h, m] = next.item.start.split(":").map(Number);
+        target.setHours(h, m, 0, 0);
+
+        const diff = target - now;
+
+        let countdown = "";
+
+        if (diff > 0) {
+            const minutes = Math.floor(diff / 60000);
+
+            if (minutes < 60) {
+                countdown = `Starts in ${minutes} min`;
+            } else {
+                const hours = Math.floor(minutes / 60);
+                const mins = minutes % 60;
+                countdown = `Starts in ${hours} hr${hours > 1 ? "s" : ""}${mins ? ` ${mins} min` : ""}`;
+            }
+        }
+
+        return `
+            <div class="next-card">
+                <div class="next-label">NEXT CLASS</div>
+                <div class="next-date">
+                    ${next.date.toLocaleDateString("en-IN", {
+                        weekday: "short",
+                        day: "numeric",
+                        month: "short"
+                    })} · ${next.item.start}–${next.item.end}
+                </div>
+                <div class="next-subject">${next.item.subject}</div>
+                <div class="next-meta">
+                    <span>📍 ${next.item.room}</span>
+                    <span>·</span>
+                    <span>${durationText(next.item.start, next.item.end)}</span>
+                </div>
+                ${countdown ? `<div class="next-countdown">${countdown}</div>` : ""}
+            </div>
+        `;
+    }
+
+
+    function renderTimeline(dayName, date) {
+        const entries = addBreaks(timetable[dayName] || []);
+
+        if (!entries.length) {
+            return `<div class="empty-state">No classes on this day.</div>`;
+        }
+
+        const now = new Date();
+        const todayKey = dateKey(now);
+        const selectedKey = dateKey(date);
+
+        return `
+            <div class="timeline">
+                ${entries.map(item => {
+
+                    if (item.break) {
+                        return `
+                            <div class="break-item">
+                                <div class="timeline-time">
+                                    <strong>${item.start}</strong>
+                                    ${item.end}
+                                </div>
+                                <div class="break-card">
+                                    ☕ <strong>${item.break}</strong> ·
+                                    ${durationText(item.start, item.end)}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    let current = false;
+
+                    if (todayKey === selectedKey) {
+                        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+                        current =
+                            currentMinutes >= parseTime(item.start) &&
+                            currentMinutes < parseTime(item.end);
+                    }
+
+                    return `
+                        <div class="timeline-item">
+                            <div class="timeline-time">
+                                <strong>${item.start}</strong>
+                                ${item.end}
+                            </div>
+
+                            <div class="class-card ${current ? "current" : ""}">
+                                <div class="class-subject">${item.subject}</div>
+                                <div class="class-meta">
+                                    <span>📍 ${item.room}</span>
+                                    <span>·</span>
+                                    <span>${durationText(item.start, item.end)}</span>
+                                    ${item.instructor ? `<span>·</span><span>${item.instructor}</span>` : ""}
+                                </div>
+                                <div class="class-chip">${item.source}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+        `;
+    }
+
+
+    function renderSelectedDay() {
+        const content = document.getElementById("todayScreen");
+
+        const date = getSelectedDateForDay(selectedDay);
+        const key = dateKey(date);
+        const holiday = isHoliday(date);
+        const dayEvents = getEvents(date);
+
+        const special = dayEvents.find(event => event.type === "special");
+
+        let html = `
+            <div class="date-title">
+                ${formatDate(date)}
+            </div>
+        `;
+
+        if (special) {
+            html += `
+                <div class="special-banner">
+                    ↻ <strong>${special.text}</strong><br>
+                    Today's classes follow the ${special.text.replace(" timetable", "")} timetable.
+                </div>
+            `;
+        }
+
+        if (holiday) {
+            const holidayEvent = dayEvents.find(event => event.type === "holiday");
+            const next = findNextClass(new Date(date.getTime() + 24 * 60 * 60 * 1000));
+
+            html += `
+                <div class="holiday-card">
+                    <div class="holiday-icon">🎉</div>
+                    <div class="holiday-title">
+                        ${holidayEvent.text.replace(" · No classes", "")}
+                    </div>
+                    <div class="holiday-text">No classes today</div>
+                </div>
+            `;
+
+            if (next) {
+                html += `
+                    <div class="next-card">
+                        <div class="next-label">NEXT CLASS</div>
+                        <div class="next-date">
+                            ${next.date.toLocaleDateString("en-IN", {
+                                weekday: "short",
+                                day: "numeric",
+                                month: "short"
+                            })} · ${next.item.start}–${next.item.end}
+                        </div>
+                        <div class="next-subject">${next.item.subject}</div>
+                        <div class="next-meta">
+                            <span>📍 ${next.item.room}</span>
+                            <span>·</span>
+                            <span>${durationText(next.item.start, next.item.end)}</span>
+                        </div>
+                    </div>
+                `;
+            } else if (TIMETABLE_PENDING_FROM && key < TIMETABLE_PENDING_FROM) {
+                html += `
+                    <div class="next-card">
+                        <div class="next-label">SPRING 2027</div>
+                        <div class="next-date">Mon, 4 Jan 2027</div>
+                        <div class="next-subject">Classes resume</div>
+                        <div class="next-meta">
+                            <span>New timetable will be updated soon.</span>
+                        </div>
+                    </div>
+                `;
+            }
+        } else if (TIMETABLE_PENDING_FROM && key >= TIMETABLE_PENDING_FROM) {
+            const academicEvent = dayEvents.find(event => event.type === "academic");
+            if (academicEvent) {
+                html += `
+                    <div class="special-banner">
+                        📅 <strong>${academicEvent.text}</strong>
+                    </div>
+                `;
+            }
+            html += `
+                <div class="holiday-card">
+                    <div class="holiday-icon">📅</div>
+                    <div class="holiday-title">Spring 2027 Timetable</div>
+                    <div class="holiday-text">Classes start Mon, 4 Jan 2027. The new timetable will be updated soon.</div>
+                </div>
+            `;
+        } else {
+            html += renderNextClass(date);
+
+            const effectiveDay = getEffectiveTimetableDay(date);
+
+            html += `
+                <div class="section-heading">
+                    <h2>${selectedDay.toUpperCase()}'S SCHEDULE</h2>
+                </div>
+            `;
+
+            html += renderTimeline(effectiveDay, date);
+        }
+
+        content.innerHTML = html;
+    }
+
+
+    function showToday() {
+        document.getElementById("todayScreen").style.display = "block";
+        document.getElementById("calendarScreen").style.display = "none";
+
+        document.getElementById("todayNav").classList.add("active");
+        document.getElementById("calendarNav").classList.remove("active");
+
+        buildDaySelector();
+        renderSelectedDay();
+    }
+
+
+    function showCalendar() {
+        document.getElementById("todayScreen").style.display = "none";
+        document.getElementById("calendarScreen").style.display = "block";
+
+        document.getElementById("todayNav").classList.remove("active");
+        document.getElementById("calendarNav").classList.add("active");
+
+        renderCalendar();
+    }
+
+
+    function renderCalendar() {
+        const year = calendarDate.getFullYear();
+        const month = calendarDate.getMonth();
+
+        document.getElementById("calendarTitle").textContent =
+            calendarDate.toLocaleDateString("en-IN", {
+                month: "long",
+                year: "numeric"
+            });
+
+        const grid = document.getElementById("calendarGrid");
+        grid.innerHTML = "";
+
+        const first = new Date(year, month, 1);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        let mondayIndex = first.getDay() - 1;
+
+        if (mondayIndex < 0) mondayIndex = 6;
+
+        for (let i = 0; i < mondayIndex; i++) {
+            const empty = document.createElement("div");
+            empty.className = "calendar-day other-month";
+            grid.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const date = new Date(year, month, day);
+            const key = dateKey(date);
+            const cell = document.createElement("div");
+
+            cell.className = "calendar-day";
+
+            if (key === dateKey(new Date())) {
+                cell.classList.add("today");
+            }
+
+            if (selectedCalendarDate === key) {
+                cell.classList.add("selected");
+            }
+
+            cell.textContent = day;
+
+            const dayEvents = events[key] || [];
+
+            if (dayEvents.length) {
+                const dots = document.createElement("div");
+                dots.className = "event-dots";
+
+                dayEvents.forEach(event => {
+                    const dot = document.createElement("span");
+                    dot.className = `dot ${event.type}`;
+                    dots.appendChild(dot);
+                });
+
+                cell.appendChild(dots);
+            }
+
+            cell.onclick = () => {
+                selectedCalendarDate = key;
+                renderCalendar();
+                renderSelectedCalendarEvent(date);
+            };
+
+            grid.appendChild(cell);
+        }
+
+        if (!selectedCalendarDate) {
+            const today = new Date();
+            if (today.getFullYear() === year && today.getMonth() === month) {
+                selectedCalendarDate = dateKey(today);
+            } else {
+                selectedCalendarDate = dateKey(new Date(year, month, 1));
+            }
+        }
+
+        const [sy, sm, sd] = selectedCalendarDate.split("-").map(Number);
+        renderSelectedCalendarEvent(new Date(sy, sm - 1, sd));
+    }
+
+
+    function renderSelectedCalendarEvent(date) {
+        const container = document.getElementById("selectedEvent");
+        const dayEvents = events[dateKey(date)] || [];
+
+        if (!dayEvents.length) {
+            container.innerHTML = `
+                <div class="selected-event-date">
+                    ${date.toLocaleDateString("en-IN", {
+                        weekday: "long",
+                        day: "numeric",
+                        month: "long"
+                    })}
+                </div>
+                <div style="color: var(--muted); font-size: 13px;">
+                    No events
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = `
+            <div class="selected-event-date">
+                ${date.toLocaleDateString("en-IN", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long"
+                })}
+            </div>
+
+            ${dayEvents.map(event => `
+                <div class="event-row">
+                    <span class="dot ${event.type}"></span>
+                    <span>${event.text}</span>
+                </div>
+            `).join("")}
+        `;
+    }
+
+
+    function changeMonth(amount) {
+        calendarDate.setDate(1);
+        calendarDate.setMonth(calendarDate.getMonth() + amount);
+        selectedCalendarDate = null;
+        renderCalendar();
+    }
+
+
+    function goCalendarToday() {
+        calendarDate = new Date();
+        selectedCalendarDate = dateKey(new Date());
+        renderCalendar();
+    }
+
+
+    function lookupStudent(raw) {
+        const value = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
+
+        if (STUDENTS[value]) return STUDENTS[value];
+
+        const digits = value.replace(/^S20\d{2}/, "");
+        if (!/^\d{7}$/.test(digits)) return null;
+
+        return STUDENTS["S2026" + digits] || STUDENTS["S2025" + digits] || null;
+    }
+
+    function login() {
+        const digits = document.getElementById("rollInput").value.trim();
+        const error = document.getElementById("loginError");
+
+        error.textContent = "";
+
+        if (!/^\d{7}$/.test(digits)) {
+            error.textContent = "Enter the 7 digits after S2026.";
+            return;
+        }
+
+        const student = lookupStudent(digits);
+
+        if (!student) {
+            error.textContent = "Roll number not found.";
+            return;
+        }
+
+        user = student;
+        localStorage.setItem("timetableRoll", student.roll);
+        startApp();
+    }
+
+
+    function startApp() {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("mainScreen").style.display = "block";
+
+        document.getElementById("greeting").textContent =
+            `${greetingText()}, ${user.name} 👋`;
+
+        document.getElementById("branchText").textContent =
+            `${user.branch} · UG1`;
+
+        document.getElementById("profileName").textContent = user.name;
+        document.getElementById("profileBranch").textContent =
+            `${user.branch} · UG1`;
+
+        const seedLine = user.ee
+            ? `Essential English · Section ${user.ee}`
+            : user.edl
+                ? `Ethics in Everyday Life · Section ${user.edl}`
+                : "SEED · Not assigned";
+
+        document.getElementById("profileDetails").innerHTML = `
+            Roll Number · ${user.roll}<br>
+            CP/DLD/OCW · Section ${user.cp || "—"}<br>
+            DSMA · Section ${user.dsma || "—"}<br>
+            ${seedLine}
+        `;
+
+        timetable = buildStudentTimetable();
+        showToday();
+    }
+
+
+    function autoLogin() {
+        const roll = localStorage.getItem("timetableRoll");
+        if (!roll) return;
+
+        const student = lookupStudent(roll);
+        if (!student) return;
+
+        document.getElementById("rollInput").value = student.roll.slice(-7);
+        const prefix = document.getElementById("rollPrefix");
+        if (prefix) prefix.textContent = student.roll.slice(0, 5);
+        user = student;
+        startApp();
+    }
+
+
+    function openProfile() {
+        document.getElementById("profileModal").classList.add("show");
+    }
+
+
+    function closeProfile(event) {
+        if (event.target.id === "profileModal") {
+            document.getElementById("profileModal").classList.remove("show");
+        }
+    }
+
+
+    function changeRollNumber() {
+        localStorage.removeItem("timetableRoll");
+        location.reload();
+    }
+
+
+    function sendFeedback() {
+        const subject = encodeURIComponent("IIIT Timetable Feedback");
+        const body = encodeURIComponent(
+            "Hi, I have some feedback about the timetable website:\n\n"
+        );
+
+        window.location.href =
+            `mailto:nagapranav.k26@iiits.in?subject=${subject}&body=${body}`;
+    }
+
+
+    document.getElementById("rollInput").addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            login();
+        }
+    });
+
+
+    autoLogin();
+</script>
+
+
+</body></html>
